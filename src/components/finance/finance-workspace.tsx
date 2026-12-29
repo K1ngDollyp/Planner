@@ -1,6 +1,15 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { Edit3, Loader2, Plus, Trash2, X } from "lucide-react";
 import {
   addFinancialContributionAction,
@@ -144,10 +153,33 @@ export function FinanceWorkspace({ data }: { data: FinanceWorkspaceData }) {
     (g) => g.target_type === "expense"
   );
 
-  const sumByCurrency = (items: FinancialGoal[], field: "target_amount" | "current_amount") =>
+  const sumByCurrency = (
+    items: FinancialGoal[],
+    field: "target_amount" | "current_amount",
+    curr: string
+  ) =>
     items
-      .filter((i) => i.currency === (data.defaultCurrency || "NGN"))
+      .filter((i) => i.currency === curr)
       .reduce((acc, i) => acc + Number(i[field] ?? 0), 0);
+
+  const primaryCurr = data.defaultCurrency || "NGN";
+  const secondaryCurr = data.secondaryCurrency;
+
+  // Monthly contribution trend series (last 6+ active months from real contributions)
+  const monthlyTrendData = useMemo(() => {
+    const bucket = new Map<string, number>();
+    for (const c of data.contributions) {
+      const ym = c.contribution_date.slice(0, 7);
+      const fg = data.financialGoals.find((g) => g.id === c.financial_goal_id);
+      if (fg && fg.currency === primaryCurr) {
+        bucket.set(ym, (bucket.get(ym) ?? 0) + Number(c.amount ?? 0));
+      }
+    }
+    return Array.from(bucket.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-12)
+      .map(([month, amount]) => ({ month, amount }));
+  }, [data.contributions, data.financialGoals, primaryCurr]);
 
   return (
     <div className="content section-content">
@@ -173,44 +205,99 @@ export function FinanceWorkspace({ data }: { data: FinanceWorkspaceData }) {
         </button>
       </div>
 
-      {/* Summary Strip (in user's default currency) */}
+      {/* Summary Strip (Dual-Currency) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
         <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
           <div className="text-[9px] font-semibold uppercase tracking-wider text-[var(--dim)]">
-            SAVINGS PROGRESS ({data.defaultCurrency})
+            SAVINGS PROGRESS ({primaryCurr})
           </div>
           <div className="text-[19px] font-medium mt-1 text-emerald-300">
-            {formatMoney(sumByCurrency(savingsTargets, "current_amount"), data.defaultCurrency)}
+            {formatMoney(sumByCurrency(savingsTargets, "current_amount", primaryCurr), primaryCurr)}
           </div>
           <div className="text-[11px] text-[var(--muted)]">
-            of {formatMoney(sumByCurrency(savingsTargets, "target_amount"), data.defaultCurrency)} target
+            of {formatMoney(sumByCurrency(savingsTargets, "target_amount", primaryCurr), primaryCurr)} target
           </div>
+          {secondaryCurr && (
+            <div className="mt-2 pt-2 border-t border-[var(--line)] text-[11px] text-[var(--muted)]">
+              <strong className="text-emerald-300/90">
+                {formatMoney(sumByCurrency(savingsTargets, "current_amount", secondaryCurr), secondaryCurr)}
+              </strong>{" "}
+              of {formatMoney(sumByCurrency(savingsTargets, "target_amount", secondaryCurr), secondaryCurr)} ({secondaryCurr})
+            </div>
+          )}
         </div>
 
         <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
           <div className="text-[9px] font-semibold uppercase tracking-wider text-[var(--dim)]">
-            INCOME TARGETS ({data.defaultCurrency})
+            INCOME TARGETS ({primaryCurr})
           </div>
           <div className="text-[19px] font-medium mt-1 text-[#b4a7ff]">
-            {formatMoney(sumByCurrency(incomeTargets, "current_amount"), data.defaultCurrency)}
+            {formatMoney(sumByCurrency(incomeTargets, "current_amount", primaryCurr), primaryCurr)}
           </div>
           <div className="text-[11px] text-[var(--muted)]">
-            of {formatMoney(sumByCurrency(incomeTargets, "target_amount"), data.defaultCurrency)} target
+            of {formatMoney(sumByCurrency(incomeTargets, "target_amount", primaryCurr), primaryCurr)} target
           </div>
+          {secondaryCurr && (
+            <div className="mt-2 pt-2 border-t border-[var(--line)] text-[11px] text-[var(--muted)]">
+              <strong className="text-[#b4a7ff]/90">
+                {formatMoney(sumByCurrency(incomeTargets, "current_amount", secondaryCurr), secondaryCurr)}
+              </strong>{" "}
+              of {formatMoney(sumByCurrency(incomeTargets, "target_amount", secondaryCurr), secondaryCurr)} ({secondaryCurr})
+            </div>
+          )}
         </div>
 
         <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4">
           <div className="text-[9px] font-semibold uppercase tracking-wider text-[var(--dim)]">
-            PLANNED EXPENSES FUNDED ({data.defaultCurrency})
+            PLANNED EXPENSES FUNDED ({primaryCurr})
           </div>
           <div className="text-[19px] font-medium mt-1">
-            {formatMoney(sumByCurrency(expenseTargets, "current_amount"), data.defaultCurrency)}
+            {formatMoney(sumByCurrency(expenseTargets, "current_amount", primaryCurr), primaryCurr)}
           </div>
           <div className="text-[11px] text-[var(--muted)]">
-            of {formatMoney(sumByCurrency(expenseTargets, "target_amount"), data.defaultCurrency)} budgeted
+            of {formatMoney(sumByCurrency(expenseTargets, "target_amount", primaryCurr), primaryCurr)} budgeted
           </div>
+          {secondaryCurr && (
+            <div className="mt-2 pt-2 border-t border-[var(--line)] text-[11px] text-[var(--muted)]">
+              <strong className="text-[var(--text)]">
+                {formatMoney(sumByCurrency(expenseTargets, "current_amount", secondaryCurr), secondaryCurr)}
+              </strong>{" "}
+              of {formatMoney(sumByCurrency(expenseTargets, "target_amount", secondaryCurr), secondaryCurr)} ({secondaryCurr})
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Monthly Contributions Cashflow Chart */}
+      {monthlyTrendData.length > 0 && (
+        <section className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4 mb-5 space-y-2.5">
+          <div>
+            <h3 className="text-[14px] font-medium m-0">
+              Monthly Contributions Trend ({primaryCurr})
+            </h3>
+            <p className="text-[11px] text-[var(--muted)] m-0">
+              Verified contributions logged across your {primaryCurr} financial targets.
+            </p>
+          </div>
+          <div className="h-48 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={monthlyTrendData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#292a2e" />
+                <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#929198" }} />
+                <YAxis tick={{ fontSize: 10, fill: "#929198" }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#151618",
+                    borderColor: "#292a2e",
+                    fontSize: "11px",
+                  }}
+                />
+                <Bar dataKey="amount" name={primaryCurr} fill="#7cc8a2" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      )}
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-1.5 border-b border-[var(--line)] pb-3 mb-5">

@@ -16,6 +16,8 @@ export interface FinanceWorkspaceData {
   profile: Profile | null;
   todayIso: string;
   defaultCurrency: string;
+  secondaryCurrency: string | null;
+  fxRateToPrimary: number | null;
   financialGoals: FinancialGoal[];
   contributions: FinancialContribution[];
   annualGoals: Array<{ id: string; title: string }>;
@@ -34,6 +36,8 @@ export async function getFinanceWorkspaceData(): Promise<FinanceWorkspaceData> {
       profile: null,
       todayIso: fallbackToday,
       defaultCurrency: "NGN",
+      secondaryCurrency: null,
+      fxRateToPrimary: null,
       financialGoals: [],
       contributions: [],
       annualGoals: [],
@@ -54,6 +58,8 @@ export async function getFinanceWorkspaceData(): Promise<FinanceWorkspaceData> {
         profile: null,
         todayIso: fallbackToday,
         defaultCurrency: "NGN",
+        secondaryCurrency: null,
+        fxRateToPrimary: null,
         financialGoals: [],
         contributions: [],
         annualGoals: [],
@@ -97,6 +103,8 @@ export async function getFinanceWorkspaceData(): Promise<FinanceWorkspaceData> {
       profile,
       todayIso,
       defaultCurrency: profile?.currency ?? "NGN",
+      secondaryCurrency: profile?.secondary_currency ?? null,
+      fxRateToPrimary: profile?.fx_rate_to_primary ?? null,
       financialGoals: (fgRes.data as FinancialGoal[]) ?? [],
       contributions: (contribRes.data as FinancialContribution[]) ?? [],
       annualGoals: goalsRes.data ?? [],
@@ -109,6 +117,8 @@ export async function getFinanceWorkspaceData(): Promise<FinanceWorkspaceData> {
       profile: null,
       todayIso: fallbackToday,
       defaultCurrency: "NGN",
+      secondaryCurrency: null,
+      fxRateToPrimary: null,
       financialGoals: [],
       contributions: [],
       annualGoals: [],

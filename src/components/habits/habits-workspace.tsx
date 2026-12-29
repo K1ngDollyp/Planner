@@ -31,6 +31,7 @@ import {
 } from "@/lib/domain/habits";
 import { setHabitStateAction, toggleHabitLogAction } from "@/lib/actions/habits";
 import { HabitEditorModal } from "@/components/habits/habit-editor-modal";
+import { BlueprintsModal } from "@/components/blueprints-modal";
 import type { HabitsWorkspaceData } from "@/lib/data/habits";
 import type { Habit } from "@/types/database";
 
@@ -56,6 +57,7 @@ export function HabitsWorkspace({
   const [calendarHabitFilter, setCalendarHabitFilter] = useState("all");
 
   const [editorOpen, setEditorOpen] = useState(openNewOnMount);
+  const [blueprintsOpen, setBlueprintsOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
 
   const weekStartPref = data.profile?.week_start ?? 1;
@@ -152,16 +154,25 @@ export function HabitsWorkspace({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingHabit(null);
-            setEditorOpen(true);
-          }}
-          className="setup-button cursor-pointer"
-        >
-          <Plus className="h-3.5 w-3.5" /> New habit
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setBlueprintsOpen(true)}
+            className="rounded-lg border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-[11px] font-medium hover:border-[#8976da] cursor-pointer"
+          >
+            Habit bundles
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingHabit(null);
+              setEditorOpen(true);
+            }}
+            className="setup-button cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" /> New habit
+          </button>
+        </div>
       </div>
 
       {!data.isSupabaseConfigured && (
@@ -707,6 +718,13 @@ export function HabitsWorkspace({
             setEditorOpen(false);
             setEditingHabit(null);
           }}
+        />
+      )}
+
+      {blueprintsOpen && (
+        <BlueprintsModal
+          todayIso={data.todayIso}
+          onClose={() => setBlueprintsOpen(false)}
         />
       )}
     </div>

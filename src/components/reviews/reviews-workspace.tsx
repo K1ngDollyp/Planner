@@ -221,6 +221,22 @@ export function ReviewsWorkspace({ data }: { data: ReviewsWorkspaceData }) {
             Unfinished tasks are capacity signals, not failure. Identify patterns, recalibrate deadlines, and reset cleanly.
           </p>
         </div>
+
+        <div className="flex items-center gap-2 print:hidden">
+          <a
+            href="/api/calendar/export"
+            className="rounded-lg border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-[11px] font-medium hover:border-[#8976da]"
+          >
+            Export .ics
+          </a>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="setup-button cursor-pointer"
+          >
+            Print / Save PDF Report
+          </button>
+        </div>
       </div>
 
       {feedback && (

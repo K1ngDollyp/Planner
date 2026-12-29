@@ -8,6 +8,11 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
+  PolarAngleAxis,
+  PolarGrid,
+  PolarRadiusAxis,
+  Radar,
+  RadarChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -438,6 +443,43 @@ export function AnalyticsWorkspace({ data }: { data: AnalyticsWorkspaceData }) {
               </div>
             </section>
           </div>
+
+          {/* Life Balance Wheel (Radar Chart) */}
+          {snapshot.categoryPerformanceSeries.length >= 3 && (
+            <section className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-4 space-y-3">
+              <div>
+                <h3 className="text-[14px] font-medium m-0">
+                  2027 Life Balance Wheel
+                </h3>
+                <p className="text-[11px] text-[var(--muted)] m-0">
+                  Compare average goal progress across your life categories to spot neglected areas early.
+                </p>
+              </div>
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <RadarChart data={snapshot.categoryPerformanceSeries}>
+                    <PolarGrid stroke="#292a2e" />
+                    <PolarAngleAxis dataKey="category" tick={{ fontSize: 11, fill: "#c8c6cd" }} />
+                    <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 9, fill: "#7b7a86" }} />
+                    <Radar
+                      name="Avg Progress %"
+                      dataKey="avgProgress"
+                      stroke="#a99aff"
+                      fill="#8876ef"
+                      fillOpacity={0.35}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#151618",
+                        borderColor: "#292a2e",
+                        fontSize: "11px",
+                      }}
+                    />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+          )}
 
           {/* Row 3: Habit Completion Heatmap & Goal Timeline */}
           <div className="grid gap-4 lg:grid-cols-2">

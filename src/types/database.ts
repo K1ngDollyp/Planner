@@ -23,6 +23,7 @@ export interface Profile {
   timezone: string;
   currency: string;
   secondary_currency: string | null;
+  fx_rate_to_primary?: number | null;
   week_start: number;
   work_start_time: string | null;
   work_end_time: string | null;
@@ -276,6 +277,11 @@ export interface ResourceItem {
   resource_type: ResourceType;
   tags: string[];
   status: "saved" | "in_progress" | "completed";
+  progress_current?: number;
+  progress_total?: number | null;
+  unit?: string | null;
+  rating?: number | null;
+  key_takeaways?: string | null;
   created_at: string;
   updated_at: string;
 }

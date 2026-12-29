@@ -15,6 +15,7 @@ import { summarizeGoalsProgress } from "@/lib/domain/progress";
 import { toggleMilestoneStatusAction } from "@/lib/actions/goals";
 import { GoalEditorModal } from "@/components/goals/goal-editor-modal";
 import { GoalDetailDrawer } from "@/components/goals/goal-detail-drawer";
+import { BlueprintsModal } from "@/components/blueprints-modal";
 import type { GoalsWorkspaceData } from "@/lib/data/goals";
 import type { Goal } from "@/types/database";
 
@@ -53,6 +54,7 @@ export function GoalsWorkspace({
   const [statusFilter, setStatusFilter] = useState("all");
 
   const [editorOpen, setEditorOpen] = useState(openNewOnMount);
+  const [blueprintsOpen, setBlueprintsOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
 
@@ -136,16 +138,25 @@ export function GoalsWorkspace({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingGoal(null);
-            setEditorOpen(true);
-          }}
-          className="setup-button cursor-pointer"
-        >
-          <Plus className="h-3.5 w-3.5" /> New goal
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setBlueprintsOpen(true)}
+            className="rounded-lg border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-[11px] font-medium hover:border-[#8976da] cursor-pointer"
+          >
+            Templates
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingGoal(null);
+              setEditorOpen(true);
+            }}
+            className="setup-button cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" /> New goal
+          </button>
+        </div>
       </div>
 
       {!data.isSupabaseConfigured && (
@@ -633,6 +644,13 @@ export function GoalsWorkspace({
             setEditorOpen(false);
             setEditingGoal(null);
           }}
+        />
+      )}
+
+      {blueprintsOpen && (
+        <BlueprintsModal
+          todayIso="2027-01-01"
+          onClose={() => setBlueprintsOpen(false)}
         />
       )}
 

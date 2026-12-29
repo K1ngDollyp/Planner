@@ -54,6 +54,11 @@ export function ResourcesWorkspace({
   const [goalId, setGoalId] = useState("");
   const [projectId, setProjectId] = useState("");
   const [tagsInput, setTagsInput] = useState("");
+  const [progressCurrent, setProgressCurrent] = useState("0");
+  const [progressTotal, setProgressTotal] = useState("");
+  const [unit, setUnit] = useState("pages");
+  const [rating, setRating] = useState("");
+  const [keyTakeaways, setKeyTakeaways] = useState("");
 
   const goalMap = useMemo(() => {
     const m = new Map<string, string>();
@@ -95,6 +100,11 @@ export function ResourcesWorkspace({
     setGoalId("");
     setProjectId("");
     setTagsInput("");
+    setProgressCurrent("0");
+    setProgressTotal("");
+    setUnit("pages");
+    setRating("");
+    setKeyTakeaways("");
     setError(null);
     setEditorOpen(true);
   }
@@ -109,6 +119,15 @@ export function ResourcesWorkspace({
     setGoalId(item.goal_id ?? "");
     setProjectId(item.project_id ?? "");
     setTagsInput((item.tags ?? []).join(", "));
+    setProgressCurrent(String(item.progress_current ?? 0));
+    setProgressTotal(
+      item.progress_total !== null && item.progress_total !== undefined
+        ? String(item.progress_total)
+        : ""
+    );
+    setUnit(item.unit ?? "pages");
+    setRating(item.rating ? String(item.rating) : "");
+    setKeyTakeaways(item.key_takeaways ?? "");
     setError(null);
     setEditorOpen(true);
   }
@@ -132,6 +151,11 @@ export function ResourcesWorkspace({
         resourceType,
         tags: parsedTags,
         status,
+        progressCurrent: Number(progressCurrent || 0),
+        progressTotal: progressTotal ? Number(progressTotal) : null,
+        unit: unit.trim() || null,
+        rating: rating ? Number(rating) : null,
+        keyTakeaways: keyTakeaways.trim() || null,
       });
 
       if (!res.ok) {
@@ -275,6 +299,50 @@ export function ResourcesWorkspace({
                     {item.description}
                   </p>
                 )}
+
+                {item.progress_total ? (
+                  <div className="space-y-1 pt-1">
+                    <div className="flex justify-between text-[10px] text-[var(--muted)]">
+                      <span>
+                        {item.progress_current ?? 0} / {item.progress_total}{" "}
+                        {item.unit ?? "units"}
+                      </span>
+                      <span className="text-[#b4a7ff] font-medium">
+                        {Math.min(
+                          100,
+                          Math.round(
+                            ((item.progress_current ?? 0) /
+                              Math.max(1, item.progress_total)) *
+                              100
+                          )
+                        )}
+                        %
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[var(--bg)] overflow-hidden">
+                      <div
+                        className="h-full bg-[#8876ef]"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.round(
+                              ((item.progress_current ?? 0) /
+                                Math.max(1, item.progress_total)) *
+                                100
+                            )
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+
+                {item.rating ? (
+                  <div className="text-[11px] text-amber-300">
+                    {"★".repeat(item.rating)}
+                    {"☆".repeat(Math.max(0, 5 - item.rating))}
+                  </div>
+                ) : null}
 
                 <div className="flex flex-wrap gap-1.5 text-[10px]">
                   {item.goal_id && (
@@ -504,6 +572,76 @@ export function ResourcesWorkspace({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Why this resource is useful..."
+                  className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] p-2.5 text-[12px]"
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-4">
+                <div>
+                  <label className="block text-[11px] text-[var(--muted)] mb-1">
+                    Progress done
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={progressCurrent}
+                    onChange={(e) => setProgressCurrent(e.target.value)}
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-[12px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[var(--muted)] mb-1">
+                    Total (optional)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={progressTotal}
+                    onChange={(e) => setProgressTotal(e.target.value)}
+                    placeholder="e.g., 320"
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-[12px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[var(--muted)] mb-1">
+                    Unit
+                  </label>
+                  <input
+                    type="text"
+                    value={unit}
+                    onChange={(e) => setUnit(e.target.value)}
+                    placeholder="pages / modules"
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-[12px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[var(--muted)] mb-1">
+                    Rating (1–5)
+                  </label>
+                  <select
+                    value={rating}
+                    onChange={(e) => setRating(e.target.value)}
+                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] px-2 py-1.5 text-[12px]"
+                  >
+                    <option value="">None</option>
+                    <option value="5">5 ★</option>
+                    <option value="4">4 ★</option>
+                    <option value="3">3 ★</option>
+                    <option value="2">2 ★</option>
+                    <option value="1">1 ★</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-[var(--muted)] mb-1">
+                  Key takeaways (optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={keyTakeaways}
+                  onChange={(e) => setKeyTakeaways(e.target.value)}
+                  placeholder="Core lessons to apply to your goals..."
                   className="w-full rounded-lg border border-[var(--line)] bg-[var(--bg)] p-2.5 text-[12px]"
                 />
               </div>

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, Search, X } from "lucide-react";
 import { TopbarControls } from "@/components/quick-action-menu";
+import { CommandPalette } from "@/components/command-palette";
 import { signOutAction } from "@/lib/actions/auth";
 
 export type NavSectionItem = {
@@ -47,6 +48,18 @@ export function WorkspaceShell({
   children,
 }: WorkspaceShellProps) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const executionItems = WORKSPACE_SECTIONS.filter((s) => s.group === "EXECUTION");
   const growthItems = WORKSPACE_SECTIONS.filter((s) => s.group === "GROWTH & INSIGHTS");
@@ -156,9 +169,23 @@ export function WorkspaceShell({
             <strong>{activeLabel}</strong>
           </div>
           <div className="topbar-actions">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="hidden sm:inline-flex items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 py-1 text-[11px] text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
+              aria-label="Open command palette"
+            >
+              <Search className="h-3 w-3" />
+              <span>Search</span>
+              <kbd className="rounded bg-[var(--bg)] px-1 py-0.5 text-[9px] text-[var(--dim)]">
+                ⌘K
+              </kbd>
+            </button>
             <TopbarControls />
           </div>
         </header>
+
+        <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
         {children}
 

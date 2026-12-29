@@ -27,6 +27,13 @@ type ChatTurn = {
   proposalResultMessage?: string;
 };
 
+const COACHING_MODES = [
+  { id: "weekly_reset", label: "Weekly Reset", prompt: "What did I accomplish this week and what should I adjust?" },
+  { id: "deadline_triage", label: "Deadline Triage", prompt: "Which goals need my attention?" },
+  { id: "overload_check", label: "Overload Check", prompt: "What should I prioritise tomorrow?" },
+  { id: "quarterly_review", label: "Quarterly Strategy", prompt: "How much progress have I made this quarter?" },
+];
+
 const SUGGESTED_QUERIES = [
   "Which goals need my attention?",
   "What did I accomplish this week?",
@@ -130,6 +137,26 @@ export function AssistantWorkspace({
         <span>
           Engine: <strong className="text-[#c5baff]">{data.aiProviderLabel}</strong>
         </span>
+      </div>
+
+      {/* Coaching Mode Presets */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+        {COACHING_MODES.map((mode) => (
+          <button
+            key={mode.id}
+            type="button"
+            disabled={isPending}
+            onClick={() => submitQuery(mode.prompt)}
+            className="text-left rounded-xl border border-[#8976da]/30 bg-[#8170d4]/10 p-3 hover:border-[#8976da] transition cursor-pointer"
+          >
+            <div className="text-[12px] font-medium text-[#d5ccff]">
+              {mode.label}
+            </div>
+            <div className="text-[10px] text-[var(--muted)] mt-0.5 line-clamp-1">
+              {mode.prompt}
+            </div>
+          </button>
+        ))}
       </div>
 
       {/* Suggested Prompts */}

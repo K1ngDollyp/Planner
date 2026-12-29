@@ -40,6 +40,11 @@ const upsertResourceSchema = z.object({
   ]),
   tags: z.array(z.string().trim().min(1).max(32)).max(12).default([]),
   status: z.enum(["saved", "in_progress", "completed"]).default("saved"),
+  progressCurrent: z.number().int().min(0).default(0),
+  progressTotal: z.number().int().min(0).nullable().optional(),
+  unit: z.string().trim().max(32).nullable().optional(),
+  rating: z.number().int().min(1).max(5).nullable().optional(),
+  keyTakeaways: z.string().trim().max(4000).nullable().optional(),
 });
 
 const upsertVisionItemSchema = z.object({
@@ -95,6 +100,11 @@ export async function upsertResourceAction(
     resource_type: input.resourceType,
     tags: input.tags,
     status: input.status,
+    progress_current: input.progressCurrent ?? 0,
+    progress_total: input.progressTotal ?? null,
+    unit: input.unit || null,
+    rating: input.rating ?? null,
+    key_takeaways: input.keyTakeaways || null,
   };
 
   if (input.id) {
