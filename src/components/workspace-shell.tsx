@@ -172,12 +172,12 @@ export function WorkspaceShell({
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="hidden sm:inline-flex items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 py-1 text-[11px] text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-md border border-[var(--line)] bg-[var(--panel)] px-2 sm:px-2.5 py-1 text-[11px] text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
               aria-label="Open command palette"
             >
-              <Search className="h-3 w-3" />
-              <span>Search</span>
-              <kbd className="rounded bg-[var(--bg)] px-1 py-0.5 text-[9px] text-[var(--dim)]">
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Search</span>
+              <kbd className="hidden sm:inline rounded bg-[var(--bg)] px-1 py-0.5 text-[9px] text-[var(--dim)]">
                 ⌘K
               </kbd>
             </button>
